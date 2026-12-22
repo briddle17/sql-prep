@@ -1,0 +1,46 @@
+-- ============================================================================
+-- DRILL 03 -- Monthly MoM growth          Week 1 - Fundamentals | target: 12 min
+-- Pattern: DATE_TRUNC bucketing + LAG + safe percentage division
+-- ============================================================================
+--
+-- SCENARIO
+--   Finance leadership wants the monthly settled spend trend with month-over-
+--   month growth, for the full history in the table.
+--
+-- PROMPT
+--   Using only payments with status 'settled':
+--     * bucket spend by calendar month,
+--     * show the prior month's settled spend alongside each month,
+--     * show the absolute change and the percent change vs the prior month,
+--       rounded to 1 decimal place,
+--     * label each month 'up', 'down', 'flat', or 'n/a' (first month).
+--   Order oldest month first.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   payment_month     date     first day of the month
+--   settled_amount    numeric  SUM(amount) for settled payments that month
+--   prior_month_amt   numeric  previous month's settled_amount (NULL in month 1)
+--   mom_change        numeric  settled_amount - prior_month_amt
+--   mom_growth_pct    numeric  100 * change / prior_month_amt, 1 dp
+--   trend             text     'up' | 'down' | 'flat' | 'n/a'
+--
+-- CONSTRAINTS
+--   * mom_growth_pct must be NULL -- not an error, not 0 -- when the prior month
+--     is NULL or zero.
+--   * 'flat' means an exactly equal amount; it should be rare but handle it.
+--
+-- BONUS (only if you're inside the timer)
+--   The data has a deliberate hole: all payments to vendor 14 between 2026-02
+--   and 2026-04 were deleted. That doesn't empty any month here, but imagine it
+--   did. Rewrite the query so that a month with ZERO settled payments still
+--   appears as a row with settled_amount = 0, using generate_series to build
+--   the month spine and LEFT JOINing the aggregate onto it.
+--
+-- WATCH FOR (T-SQL habits)
+--   LAG(x) OVER (ORDER BY ...) -- the ORDER BY lives inside OVER, and it must
+--   be the month column, not the raw payment_date.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

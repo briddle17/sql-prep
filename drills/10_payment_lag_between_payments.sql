@@ -1,0 +1,71 @@
+-- ============================================================================
+-- DRILL 10 -- Payment lag between payments    Week 2 - Windows | target: 15 min
+-- Pattern: LAG within a partition + date arithmetic + aggregating the gaps
+-- ============================================================================
+--
+-- SCENARIO
+--   AR/AP cares about payment cadence. A vendor normally paid every 10 days that
+--   suddenly goes 60 days without a payment is either a dropped invoice or a
+--   stalled contract -- both worth a call.
+--
+-- PROMPT (part A -- the gap series)
+--   For each vendor, order its settled payments by date and compute the number
+--   of days since that vendor's previous settled payment. Return only payments
+--   from 2026 onward, and only rows that HAVE a previous payment. Show:
+--     vendor name, payment id, payment date, previous payment date, days since
+--     previous, and the amount.
+--   Order by vendor name, then payment date.
+--
+-- PROMPT (part B -- the vendor summary)
+--   Then, one row per vendor, summarise the cadence across all settled
+--   payments (whole history):
+--     * number of settled payments,
+--     * first and last settled payment date,
+--     * average days between consecutive payments (2 dp),
+--     * median days between consecutive payments,
+--     * the longest gap in days,
+--     * days since the vendor's last payment as of 2026-12-21,
+--     * a flag 'STALE' when days since last payment is more than twice the
+--       vendor's average gap (and the vendor has at least 5 payments), else NULL.
+--   Order by the staleness flag first, then by days since last payment,
+--   descending.
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   vendor_name         text
+--   payment_id          bigint
+--   payment_date        date
+--   prev_payment_date   date
+--   days_since_prev     integer
+--   amount              numeric
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   vendor_name         text
+--   settled_payments    bigint
+--   first_payment_date  date
+--   last_payment_date   date
+--   avg_gap_days        numeric   2 dp
+--   median_gap_days     numeric
+--   max_gap_days        integer
+--   days_since_last     integer   relative to 2026-12-21
+--   cadence_flag        text      'STALE' or NULL
+--
+-- CONSTRAINTS
+--   * A vendor with exactly one settled payment has no gaps -- avg/median/max
+--     must be NULL, not 0, and the vendor should still appear in part B.
+--   * Vendors 21 and 22 have no payments at all. Decide whether they belong in
+--     part B and make the join reflect your decision deliberately.
+--
+-- WATCH FOR (T-SQL habits)
+--   date - date gives an integer in Postgres -- no DATEDIFF needed.
+--   For the median there is no MEDIAN(); use
+--   percentile_cont(0.5) WITHIN GROUP (ORDER BY x), an ordered-set aggregate.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: the gap series
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: the vendor cadence summary
+-- ----------------------------------------------------------------------------

@@ -1,0 +1,73 @@
+-- ============================================================================
+-- DRILL 11 -- Consecutive active months        Week 3 - Hard | target: 20 min
+-- Pattern: gaps-and-islands (the row_number difference trick)
+-- ============================================================================
+--
+-- SCENARIO
+--   Vendor management wants each vendor's runs of consecutive active months: a
+--   vendor that was active Jan-May, went dark, then came back Sep-Dec has TWO
+--   streaks, and the gap between them is the interesting part.
+--
+-- DEFINITION (use exactly this)
+--   A vendor is ACTIVE in a month if it has at least one settled payment that
+--   month. An ISLAND is a maximal run of consecutive active months with no
+--   month missing in between.
+--
+-- PROMPT (part A -- the islands)
+--   For each vendor, return one row per island:
+--     vendor name, the island's start month, end month, how many months long it
+--     is, the total settled spend during the island, and the island's sequence
+--     number for that vendor (1 = earliest).
+--   Order by vendor name, then start month.
+--
+-- PROMPT (part B -- the headline)
+--   One row per vendor: the length of its LONGEST island, the start and end
+--   month of that island, how many islands it has in total, and the length in
+--   months of the largest GAP between consecutive islands (NULL if only one
+--   island). Order by longest streak descending.
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   vendor_name       text
+--   island_seq        bigint
+--   island_start      date      first day of the first month in the run
+--   island_end        date      first day of the last month in the run
+--   months_in_island  bigint
+--   island_spend      numeric
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   vendor_name           text
+--   longest_streak_months bigint
+--   streak_start          date
+--   streak_end            date
+--   island_count          bigint
+--   largest_gap_months    integer   NULL when island_count = 1
+--
+-- CONSTRAINTS
+--   * You must not hardcode which months exist. Derive everything from the data.
+--   * Vendor 14 (Quarry Ridge Materials) has had Feb-Apr 2026 deliberately
+--     removed, so it MUST come back with at least 2 islands. Use it as your
+--     test case.
+--   * A vendor active in exactly one month has one island of length 1.
+--
+-- THE TRICK, IF YOU WANT IT
+--   Convert each active month to an integer month-number, then subtract
+--   row_number() ordered by month within the vendor. Consecutive months have a
+--   constant difference; the difference CHANGES exactly where a gap occurs. That
+--   difference is your island key. GROUP BY (vendor, island key).
+--   Month number from a date:
+--       (extract(year FROM m) * 12 + extract(month FROM m))::int
+--
+-- WATCH FOR (T-SQL habits)
+--   You cannot subtract one month-date from another and get "number of months".
+--   date - date gives DAYS. Convert to a month ordinal first, or use
+--   age()/EXTRACT. This is the single most common failure in this drill.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: the islands
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: longest streak per vendor
+-- ----------------------------------------------------------------------------

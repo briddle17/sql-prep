@@ -1,0 +1,45 @@
+-- ============================================================================
+-- DRILL 01 -- Net payment volume          Week 1 - Fundamentals | target: 8 min
+-- Pattern: conditional aggregation with FILTER (WHERE ...)
+-- ============================================================================
+--
+-- SCENARIO
+--   The AP controller wants one row per calendar month of 2026 showing how much
+--   money actually left the building, net of money that came back.
+--
+-- PROMPT
+--   For each month of 2026 (payments made 2026-01-01 through 2026-12-31),
+--   report:
+--     * how many payments were initiated,
+--     * the gross amount initiated,
+--     * the amount that settled,
+--     * the amount that was returned,
+--     * the count of payments that failed or were voided,
+--     * NET VOLUME = settled amount minus returned amount,
+--     * the settled rate = settled payment count / total payment count, as a
+--       percentage rounded to 1 decimal place.
+--   Order oldest month first.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   payment_month     date     first day of the month
+--   payment_count     bigint   all payments initiated that month
+--   gross_amount      numeric  SUM(amount), all statuses
+--   settled_amount    numeric  SUM(amount) where status = 'settled'
+--   returned_amount   numeric  SUM(amount) where status = 'returned'
+--   failed_or_voided  bigint   COUNT where status IN ('failed','voided')
+--   net_volume        numeric  settled_amount - returned_amount
+--   settled_rate_pct  numeric  100 * settled count / payment_count, 1 dp
+--
+-- CONSTRAINTS
+--   * Use FILTER (WHERE ...), not SUM(CASE WHEN ...). This is the whole point.
+--   * A month with zero returned payments must show 0.00, never NULL.
+--   * Do not let integer division silently return 0 in settled_rate_pct.
+--
+-- WATCH FOR (T-SQL habits)
+--   date_trunc() returns a timestamp -- cast it if you want a clean date.
+--   There is no DATEPART/MONTH() grouping shortcut you should reach for here.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

@@ -1,0 +1,50 @@
+-- ============================================================================
+-- DRILL 02 -- Active vendor retention     Week 1 - Fundamentals | target: 10 min
+-- Pattern: define a cohort with GROUP BY/HAVING, then semi-join and anti-join it
+--          against the prior period
+-- ============================================================================
+--
+-- SCENARIO
+--   Vendor management wants to know whether the vendors we pay are sticking
+--   around, month over month.
+--
+-- DEFINITION (use exactly this)
+--   A vendor is ACTIVE in a month if it has at least one payment that month
+--   with status 'settled'.
+--
+-- PROMPT
+--   For every month that has at least one active vendor, report:
+--     * the number of active vendors,
+--     * how many of them were ALSO active in the immediately preceding month
+--       (retained),
+--     * how many were NOT active in the preceding month (new or returning),
+--     * how many were active in the preceding month but NOT this month
+--       (churned),
+--     * the retention rate = retained / prior month's active vendor count,
+--       as a percentage to 1 decimal place.
+--   The first month in the data has no prior month: retained, churned and the
+--   rate should be NULL there, not 0.
+--   Order oldest month first.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   activity_month      date     first day of the month
+--   active_vendors      bigint   distinct vendors with a settled payment
+--   retained_vendors    bigint   also active last month      (NULL in month 1)
+--   new_vendors         bigint   not active last month
+--   churned_vendors     bigint   active last month, not now  (NULL in month 1)
+--   retention_rate_pct  numeric  100 * retained / prior active, 1 dp
+--
+-- CONSTRAINTS
+--   * Build the month-vendor activity set once in a CTE; don't scan payments
+--     four separate times.
+--   * active_vendors + nothing else should ever double-count a vendor that made
+--     five payments in one month.
+--
+-- WATCH FOR (T-SQL habits)
+--   Months are not contiguous integers. "Preceding month" means
+--   month - INTERVAL '1 month', not month - 1.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

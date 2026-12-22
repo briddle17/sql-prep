@@ -1,0 +1,54 @@
+-- ============================================================================
+-- DRILL 09 -- Top 3 vendors per agency        Week 2 - Windows | target: 12 min
+-- Pattern: DENSE_RANK() inside a partition (top-N-per-group)
+-- ============================================================================
+--
+-- SCENARIO
+--   Each agency's spend is reviewed separately. Leadership wants the three
+--   biggest vendors for every agency on one page.
+--
+-- PROMPT
+--   For settled payments in calendar 2026, find each agency's top 3 vendors by
+--   total settled spend. Use DENSE_RANK so that genuinely tied vendors both
+--   appear (an agency may therefore return more than 3 rows -- that's the
+--   intended behaviour).
+--   For each row show:
+--     * agency name and region,
+--     * the rank within the agency,
+--     * vendor name and category,
+--     * the vendor's settled spend with that agency and payment count,
+--     * that vendor's share of the agency's total 2026 settled spend (1 dp),
+--     * and -- on every row -- the agency's total 2026 settled spend.
+--   Order by agency name, then rank, then vendor name.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   agency_name       text
+--   region            text
+--   vendor_rank       bigint   1..3 (ties share a rank, no gaps)
+--   vendor_name       text
+--   category          text
+--   vendor_spend      numeric
+--   payment_count     bigint
+--   pct_of_agency     numeric  100 * vendor_spend / agency_total, 1 dp
+--   agency_total      numeric  all 2026 settled spend for that agency
+--
+-- CONSTRAINTS
+--   * Payments reach an agency through accounts -- payments has no agency_id.
+--     payments -> accounts -> agencies.
+--   * agency_total must be the agency's FULL 2026 settled spend, not the sum of
+--     just the top 3. That's the number that makes pct_of_agency meaningful.
+--   * Agencies with no settled 2026 spend simply don't appear.
+--
+-- BONUS
+--   Re-run with RANK() and then with ROW_NUMBER() instead of DENSE_RANK and
+--   note in tracker.md what changed in the output. If nothing changed, work out
+--   why -- and what data WOULD make them differ.
+--
+-- WATCH FOR (T-SQL habits)
+--   No CROSS APPLY (SELECT TOP 3 ...). The window-function form is the same in
+--   both dialects; the filter has to happen one level up from the window.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

@@ -1,0 +1,78 @@
+-- ============================================================================
+-- DRILL 14 -- Funnel: authorized -> settled -> disputed
+--                                              Week 3 - Hard | target: 18 min
+-- Pattern: event-table funnel with ORDERED stage flags + step conversion rates
+-- ============================================================================
+--
+-- SCENARIO
+--   Risk and ops share one funnel view: of everything authorized, how much
+--   settles, and of what settles, how much ends up disputed. They want it by
+--   month and by payment method, with step and overall conversion rates.
+--
+-- DEFINITIONS (use exactly these -- ORDER MATTERS)
+--   Work from payment_status_events, NOT from payments.status.
+--   A payment REACHED a stage only if the stage's event occurred AT OR AFTER
+--   the previous stage's event time. An out-of-order event trail does not count
+--   as progression.
+--     stage 1 'authorized' : earliest 'authorized' event
+--     stage 2 'settled'    : earliest 'settled' event at/after the authorized time
+--     stage 3 'disputed'   : earliest 'disputed' event at/after the settled time
+--   Cohort the payment by the MONTH OF ITS AUTHORIZED EVENT (not payment_date).
+--
+-- PROMPT (part A -- the funnel)
+--   One row per (authorized month, method):
+--     * payments authorized, settled, disputed (counts),
+--     * the amount authorized and the amount settled,
+--     * step conversion auth -> settled, as a percentage (2 dp),
+--     * step conversion settled -> disputed, as a percentage (2 dp),
+--     * overall conversion auth -> disputed, as a percentage (2 dp),
+--     * median days from authorization to settlement.
+--   Restrict to authorized months in 2026. Order by month, then method.
+--
+-- PROMPT (part B -- the vertical funnel)
+--   A 3-row summary over all of 2026: stage name, stage order, payments
+--   reaching that stage, percentage of the top of the funnel, and percentage of
+--   the immediately previous stage (the drop-off view).
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   auth_month           date
+--   method               text
+--   authorized_count     bigint
+--   settled_count        bigint
+--   disputed_count       bigint
+--   authorized_amount    numeric
+--   settled_amount       numeric
+--   auth_to_settled_pct  numeric   2 dp
+--   settled_to_disp_pct  numeric   2 dp, NULL when settled_count = 0
+--   auth_to_disp_pct     numeric   2 dp
+--   median_days_to_settle numeric
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   stage_order          integer   1, 2, 3
+--   stage_name           text      'authorized' | 'settled' | 'disputed'
+--   payments             bigint
+--   pct_of_top           numeric   2 dp
+--   pct_of_previous      numeric   2 dp, NULL on stage 1
+--
+-- CONSTRAINTS
+--   * A payment must be counted at most once per stage even though the event
+--     table contains duplicate 'settled' events for every 37th payment_id.
+--     Collapse to one row per (payment, stage) with MIN(event_time).
+--   * disputed_count can never exceed settled_count, and settled_count can never
+--     exceed authorized_count. That monotonicity is your unit test -- if it
+--     fails, your at-or-after conditions are missing.
+--
+-- WATCH FOR (T-SQL habits)
+--   Reach for conditional aggregation with FILTER over a single
+--   one-row-per-payment CTE rather than three separate subqueries joined
+--   together. One scan, three flags.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: funnel by month and method
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: vertical funnel summary
+-- ----------------------------------------------------------------------------

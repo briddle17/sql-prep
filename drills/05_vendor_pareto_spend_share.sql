@@ -1,0 +1,52 @@
+-- ============================================================================
+-- DRILL 05 -- Vendor Pareto / spend share Week 1 - Fundamentals | target: 15 min
+-- Pattern: ranked aggregate + cumulative SUM() OVER (ORDER BY ...) + ratio to total
+-- ============================================================================
+--
+-- SCENARIO
+--   Procurement wants the 80/20 picture: which handful of vendors account for
+--   most of our settled spend in 2026, and where the 80% line falls.
+--
+-- PROMPT
+--   For settled payments in calendar 2026, rank vendors by total spend
+--   descending and return, for each vendor:
+--     * its rank,
+--     * its total settled spend and payment count,
+--     * its share of total 2026 settled spend as a percentage (2 dp),
+--     * the running cumulative spend down the ranking,
+--     * the cumulative share as a percentage (2 dp),
+--     * a flag 'core' if this vendor is within the group that makes up the
+--       first 80% of cumulative spend, else 'tail'.
+--   Order by rank.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   spend_rank          bigint   1 = biggest spend
+--   vendor_name         text
+--   category            text     from vendors
+--   payment_count       bigint
+--   vendor_spend        numeric  SUM(amount), settled, 2026
+--   pct_of_total        numeric  100 * vendor_spend / grand total, 2 dp
+--   cumulative_spend    numeric  running total down the ranking
+--   cumulative_pct      numeric  100 * cumulative_spend / grand total, 2 dp
+--   pareto_segment      text     'core' | 'tail'
+--
+-- CONSTRAINTS
+--   * The grand total must be computed once, not re-scanned per row.
+--   * 'core' must INCLUDE the vendor that crosses the 80% line, not stop just
+--     before it. (A cumulative share of 78% then 83% means the 83% vendor is
+--     still 'core' -- without it you haven't covered 80%.)
+--   * Vendors with no settled 2026 payments must not appear.
+--
+-- BONUS
+--   Add a second query that answers in ONE row: "how many vendors make up 80%
+--   of spend, and what percentage of the vendor base is that?"
+--
+-- WATCH FOR (T-SQL habits)
+--   A window function's ORDER BY defines the frame. SUM(x) OVER (ORDER BY x DESC)
+--   defaults to RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW -- which is
+--   the running total you want, but RANGE ties lump equal values together.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

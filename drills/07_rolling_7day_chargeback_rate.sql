@@ -1,0 +1,54 @@
+-- ============================================================================
+-- DRILL 07 -- Rolling 7-day chargeback rate   Week 2 - Windows | target: 15 min
+-- Pattern: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW
+-- ============================================================================
+--
+-- SCENARIO
+--   Risk ops monitors a trailing-week chargeback rate. A single bad day is
+--   noise; a rising 7-day rate is a signal. They want a daily series they can
+--   chart and threshold.
+--
+-- DEFINITIONS (use exactly these)
+--   Settled volume on day D  = count of payments with payment_date = D and
+--                              status IN ('settled', 'disputed').
+--                              (A disputed payment settled first -- it belongs
+--                              in the denominator.)
+--   Disputes opened on day D = count of rows in disputes with opened_date = D.
+--   Rolling 7-day rate on D  = disputes opened in [D-6, D]
+--                              / settled volume in [D-6, D], as a percentage.
+--
+-- PROMPT
+--   Produce one row per calendar day from 2026-06-01 to 2026-12-15 inclusive --
+--   including days with zero activity -- showing:
+--     * the day,
+--     * that day's settled count and disputes-opened count,
+--     * the rolling 7-day settled count and rolling 7-day dispute count,
+--     * the rolling 7-day chargeback rate as a percentage to 3 decimal places,
+--     * a flag 'ALERT' when the rolling rate exceeds 2.000%, else NULL.
+--   Order by day.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   activity_date        date
+--   settled_count        bigint   that day only
+--   disputes_opened      bigint   that day only
+--   roll7_settled        bigint   7-day trailing window, inclusive of today
+--   roll7_disputes       bigint   7-day trailing window, inclusive of today
+--   roll7_chargeback_pct numeric  100 * disputes / settled, 3 dp
+--   alert_flag           text     'ALERT' or NULL
+--
+-- CONSTRAINTS
+--   * Zero-activity days must appear with 0s, which means you need a date
+--     spine -- the rolling window is wrong if days are simply missing.
+--   * Use a RANGE frame with an INTERVAL offset, not ROWS 6 PRECEDING. Explain
+--     to yourself why they differ once a day is missing.
+--   * roll7_chargeback_pct must be NULL when roll7_settled is 0, not an error.
+--
+-- WATCH FOR (T-SQL habits)
+--   SQL Server only got RANGE with interval offsets very late; the T-SQL reflex
+--   is `ROWS 6 PRECEDING`, which counts ROWS not DAYS. With a complete spine
+--   they coincide. Without one, they don't -- and that's the bug.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

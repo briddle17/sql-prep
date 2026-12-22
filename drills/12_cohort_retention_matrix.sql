@@ -1,0 +1,66 @@
+-- ============================================================================
+-- DRILL 12 -- Cohort retention matrix          Week 3 - Hard | target: 20 min
+-- Pattern: cohort month x month-offset, self-join on the entity, conditional pivot
+-- ============================================================================
+--
+-- SCENARIO
+--   "Of the vendors we onboarded in a given month, how many are we still paying
+--   N months later?" Leadership wants the standard triangular cohort table.
+--
+-- DEFINITIONS (use exactly these)
+--   COHORT MONTH  = the month of a vendor's first settled payment.
+--   ACTIVITY MONTH= any month in which that vendor has a settled payment.
+--   MONTH OFFSET  = whole months from cohort month to activity month
+--                   (0 = the cohort month itself).
+--   RETAINED AT N = the vendor has at least one settled payment in the month
+--                   exactly N months after its cohort month.
+--
+-- PROMPT (part A -- long format)
+--   Return one row per (cohort month, month offset):
+--     cohort month, cohort size (vendors in that cohort), month offset, the
+--     number of those vendors active at that offset, and the retention
+--     percentage of the cohort size (1 dp).
+--   Order by cohort month, then offset.
+--
+-- PROMPT (part B -- the wide matrix)
+--   Pivot part A into the classic triangle: one row per cohort month, with the
+--   cohort size and then one column per offset 0 through 6 holding the
+--   retention percentage. Cells beyond the available history must be NULL, not
+--   0 -- "we don't know yet" and "nobody came back" are different facts and
+--   conflating them is the mistake this part exists to teach.
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   cohort_month      date
+--   cohort_size       bigint
+--   month_offset      integer   0, 1, 2, ...
+--   active_vendors    bigint
+--   retention_pct     numeric   1 dp
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   cohort_month      date
+--   cohort_size       bigint
+--   m0 .. m6          numeric   retention % at each offset, NULL if unobservable
+--
+-- CONSTRAINTS
+--   * m0 must be 100.0 for every cohort. If it isn't, your cohort assignment or
+--     your offset arithmetic is wrong -- that's your built-in unit test.
+--   * Offsets with zero active vendors but which ARE observable (the month has
+--     passed) must show 0.0, not NULL. Only unobservable future months are NULL.
+--   * The last settled payment in the data is around 2026-12-15; treat
+--     2026-12-01 as the last observable month.
+--
+-- WATCH FOR (T-SQL habits)
+--   DATEDIFF(month, a, b) does not exist. Compute the month offset as
+--   (year*12 + month) arithmetic, or with
+--   extract(year FROM age(b, a)) * 12 + extract(month FROM age(b, a)).
+--   The second form is correct ONLY when both dates are already month-truncated.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: long format
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: wide matrix
+-- ----------------------------------------------------------------------------

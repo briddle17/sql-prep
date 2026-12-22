@@ -1,0 +1,90 @@
+-- ============================================================================
+-- DRILL 15 -- Burst / velocity fraud alert     Week 3 - Hard | target: 20 min
+-- Pattern: COUNT/SUM OVER (PARTITION BY ... ORDER BY ts
+--                          RANGE BETWEEN INTERVAL PRECEDING AND CURRENT ROW)
+-- ============================================================================
+--
+-- SCENARIO
+--   A compromised AP credential doesn't make one big payment -- it makes a
+--   cluster of medium ones fast, usually outside business hours. Risk wants a
+--   rule that fires on the burst itself, evaluated per payment as it arrives.
+--
+-- RULE (implement exactly this)
+--   For each payment, look at the trailing 60-MINUTE window ending at that
+--   payment's created_at, within the SAME vendor, and count how many payments
+--   fall in it (including itself) and their total amount.
+--   Raise an alert on a payment when ALL of the following hold:
+--     * the 60-minute trailing count for that vendor is >= 5, AND
+--     * the 60-minute trailing amount is >= 10,000, AND
+--     * the payment was created outside business hours -- the hour of
+--       created_at is < 6 or >= 20.
+--   Assign each alerting payment a severity:
+--     'HIGH'   when the trailing count >= 8 or the trailing amount >= 50,000
+--     'MEDIUM' otherwise
+--
+-- PROMPT (part A -- alerting payments)
+--   Return one row per alerting payment: payment id, vendor name, account name,
+--   created_at, the hour of day, the payment amount, the trailing 60-minute
+--   count and amount, minutes since the vendor's previous payment, and the
+--   severity. Order by trailing count descending, then created_at.
+--
+-- PROMPT (part B -- one row per burst)
+--   Collapse consecutive alerting payments for the same vendor into a single
+--   BURST: a new burst starts when more than 60 minutes have passed since that
+--   vendor's previous ALERTING payment. For each burst report the vendor, the
+--   burst start and end timestamps, its duration in minutes, the number of
+--   payments in it, the total amount, and the maximum severity seen.
+--   Order by total amount descending.
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   payment_id          bigint
+--   vendor_name         text
+--   account_name        text
+--   created_at          timestamptz
+--   hour_of_day         integer
+--   amount              numeric
+--   trailing_60m_count  bigint
+--   trailing_60m_amount numeric
+--   mins_since_prev     numeric    NULL for a vendor's first payment
+--   severity            text       'HIGH' | 'MEDIUM'
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   vendor_name         text
+--   burst_start         timestamptz
+--   burst_end           timestamptz
+--   duration_minutes    numeric
+--   payment_count       bigint
+--   total_amount        numeric
+--   max_severity        text
+--
+-- CONSTRAINTS
+--   * The trailing window must be TIME-based (RANGE with an interval), not
+--     ROWS 4 PRECEDING. Payments are irregularly spaced; ROWS would reach back
+--     across days on a quiet vendor and fire a false alert.
+--   * The trailing window is per vendor -- PARTITION BY vendor_id.
+--   * Do not filter on the hour before computing the window, or the window loses
+--     the payments that make the burst a burst.
+--
+-- SELF-CHECK
+--   Two bursts are planted in the data and both must appear:
+--     * vendor 7  (Vertex Staffing) -- 9 card payments on 2026-11-18 between
+--       02:14 and 02:54, roughly 4,800-7,200 each.
+--     * vendor 11 (Redline Fleet Repair) -- 6 card payments on 2026-09-27 from
+--       23:02, ~910-1,360 each. Check whether this one clears the 10,000
+--       trailing-amount threshold. If it doesn't, that is a correct result --
+--       note what it tells you about tuning count-vs-amount thresholds.
+--
+-- WATCH FOR (T-SQL habits)
+--   `extract(hour FROM created_at)` is evaluated in the session time zone for a
+--   timestamptz. Set it explicitly if the answer has to be stable, e.g.
+--   extract(hour FROM created_at AT TIME ZONE 'UTC').
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: alerting payments
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: one row per burst
+-- ----------------------------------------------------------------------------

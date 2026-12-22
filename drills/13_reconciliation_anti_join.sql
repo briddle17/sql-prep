@@ -1,0 +1,76 @@
+-- ============================================================================
+-- DRILL 13 -- Ledger <-> settlement recon      Week 3 - Hard | target: 18 min
+-- Pattern: FULL OUTER JOIN anti-join + null-safe comparison
+-- ============================================================================
+--
+-- SCENARIO
+--   Month-end close. ledger_entries is what finance BOOKED. settlements is what
+--   the processor actually MOVED. They disagree, and the controller needs the
+--   exceptions list -- not the matches.
+--
+-- PROMPT (part A -- the exception list)
+--   Compare ledger_entries to settlements at the payment_id grain and return
+--   one row per payment that fails to reconcile, classified as:
+--     * 'MISSING_SETTLEMENT' -- booked in the ledger, no settlement row
+--     * 'MISSING_LEDGER'     -- settled by the processor, never booked
+--     * 'AMOUNT_MISMATCH'    -- present on both sides, amounts differ
+--   For each exception show the payment id, the break type, the ledger amount,
+--   the settled amount, the signed variance (ledger minus settled), the vendor
+--   name, the agency name, and the payment's current status.
+--   Ignore payments where neither side has a row.
+--   Order by the absolute variance descending, nulls last, then payment_id.
+--
+-- PROMPT (part B -- the close summary)
+--   One row per break type: the count of payments, the total ledger amount, the
+--   total settled amount, the net variance, and the absolute variance. Add a
+--   grand-total row.
+--
+-- EXPECTED OUTPUT COLUMNS (part A)
+--   payment_id       bigint
+--   break_type       text      one of the three above
+--   ledger_amount    numeric   NULL when missing from the ledger
+--   settled_amount   numeric   NULL when missing from settlements
+--   variance         numeric   ledger_amount - settled_amount (NULL-aware)
+--   vendor_name      text
+--   agency_name      text
+--   payment_status   text      payments.status
+--
+-- EXPECTED OUTPUT COLUMNS (part B)
+--   break_type       text      plus a 'TOTAL' row
+--   payment_count    bigint
+--   total_ledger     numeric
+--   total_settled    numeric
+--   net_variance     numeric
+--   abs_variance     numeric
+--
+-- CONSTRAINTS
+--   * Use a FULL OUTER JOIN. You cannot find both directions of break with a
+--     LEFT JOIN alone, and running two queries with UNION ALL is the answer you
+--     should be able to beat.
+--   * COALESCE the join key -- after a FULL OUTER JOIN, l.payment_id is NULL on
+--     settlement-only rows and vice versa.
+--   * Use IS DISTINCT FROM for the amount comparison, not <>.
+--   * Treat a missing side as missing, not as zero, in the variance column.
+--
+-- SELF-CHECK
+--   The sample data plants all three break types deliberately:
+--     payment_id % 53 = 0  -> settled_amount inflated by 1.5%  (AMOUNT_MISMATCH)
+--     payment_id % 97 = 0  -> settlement row deleted           (MISSING_SETTLEMENT)
+--     payment_id % 89 = 0  -> ledger row deleted               (MISSING_LEDGER)
+--   Voided payments were never booked and never settled, so they are correctly
+--   absent from both sides and must not appear.
+--
+-- WATCH FOR (T-SQL habits)
+--   `WHERE l.payment_id IS NULL` after a FULL OUTER JOIN is still the right
+--   anti-join idiom -- but you must put it in the WHERE, never in the ON, or
+--   you'll turn the outer join back into something else entirely.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW -- A: exception list
+-- ----------------------------------------------------------------------------
+
+
+
+-- YOUR QUERY BELOW -- B: close summary
+-- ----------------------------------------------------------------------------

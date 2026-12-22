@@ -1,0 +1,54 @@
+-- ============================================================================
+-- DRILL 04 -- Duplicate payment detection Week 1 - Fundamentals | target: 12 min
+-- Pattern: self-join on a bounded date window (AP's #1 real-world control)
+-- ============================================================================
+--
+-- SCENARIO
+--   AP controls flagged a risk: the same invoice getting paid twice. You need
+--   the report that finds candidate duplicate pairs.
+--
+-- DEFINITION (use exactly this)
+--   Two payments are a DUPLICATE PAIR when they share the same account_id, the
+--   same vendor_id, and the same amount, and their payment_date values are
+--   within 3 days of each other (inclusive, so 0, 1, 2 or 3 days apart).
+--   Voided payments still count -- a void is evidence the control worked, and
+--   the report should show it.
+--
+-- PROMPT
+--   Return one row per duplicate PAIR -- not two rows per pair, and not one row
+--   per group. For each pair show both payment ids, the vendor name, the
+--   account, the shared amount, both dates, the gap in days, and both statuses.
+--   Order by the shared amount descending, then by the earlier payment date.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   vendor_name       text     from vendors
+--   account_name      text     from accounts
+--   amount            numeric  the shared amount
+--   first_payment_id  bigint   the earlier payment (lower id breaks a date tie)
+--   first_date        date
+--   first_status      text
+--   second_payment_id bigint   the later payment
+--   second_date       date
+--   second_status     text
+--   days_apart        integer  0..3
+--
+-- CONSTRAINTS
+--   * Each pair appears exactly ONCE. The classic bug here is a self-join that
+--     returns both (A,B) and (B,A).
+--   * A payment must not pair with itself.
+--   * The data contains a near-miss: account 5, vendor 4, 2,200.00 on
+--     2026-06-01 and 2026-06-10. It is 9 days apart and must NOT appear.
+--
+-- SELF-CHECK
+--   There are 4 planted duplicate pairs in the sample data (vendors 1, 8, 2, 3).
+--   Random generated data may add a few more legitimate collisions -- that's
+--   realistic. The 4 planted pairs must all be in your output.
+--
+-- WATCH FOR (T-SQL habits)
+--   There is no DATEDIFF. date - date gives an integer number of days directly;
+--   use abs() or an ordered join so the sign doesn't matter.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------

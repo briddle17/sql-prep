@@ -1,0 +1,55 @@
+-- ============================================================================
+-- DRILL 08 -- First-time vs repeat spend      Week 2 - Windows | target: 12 min
+-- Pattern: MIN() OVER (PARTITION BY ...) to flag a first event, then aggregate
+-- ============================================================================
+--
+-- SCENARIO
+--   Procurement wants to know how much of each month's spend goes to vendors
+--   we're paying for the FIRST time versus vendors we've paid before. New-vendor
+--   spend carries more onboarding and fraud risk, so it's tracked separately.
+--
+-- DEFINITIONS (use exactly these)
+--   A vendor's FIRST payment is its earliest settled payment by payment_date
+--   (ties broken by the lower payment_id) across the whole table.
+--   A payment is FIRST-TIME spend if it IS that payment. Every other settled
+--   payment to that vendor is REPEAT spend.
+--
+-- PROMPT
+--   For each month, report:
+--     * total settled spend and payment count,
+--     * first-time spend and the count of first-time payments,
+--     * repeat spend and the count of repeat payments,
+--     * first-time spend as a percentage of total spend that month (1 dp),
+--     * how many distinct vendors were paid for the first time that month.
+--   Order oldest month first.
+--
+-- EXPECTED OUTPUT COLUMNS
+--   payment_month       date
+--   total_spend         numeric
+--   total_payments      bigint
+--   first_time_spend    numeric   0 if none
+--   first_time_payments bigint
+--   repeat_spend        numeric   0 if none
+--   repeat_payments     bigint
+--   first_time_pct      numeric   100 * first_time_spend / total_spend, 1 dp
+--   new_vendors         bigint    distinct vendors paid for the first time
+--
+-- CONSTRAINTS
+--   * One pass over payments to compute the flag -- use a window function, not
+--     a correlated subquery or a GROUP BY + rejoin.
+--   * The very first month in the data will be ~100% first-time by definition.
+--     That's correct, not a bug. Note it rather than "fixing" it.
+--
+-- BONUS
+--   Add a column: the average amount of a first-time payment vs the average
+--   amount of a repeat payment, both for that month. Is new-vendor spend
+--   bigger or smaller per payment in this data?
+--
+-- WATCH FOR (T-SQL habits)
+--   You can't put a window function in a WHERE clause. Flag in a CTE, filter or
+--   aggregate in the next level.
+-- ============================================================================
+
+
+-- YOUR QUERY BELOW
+-- ----------------------------------------------------------------------------
